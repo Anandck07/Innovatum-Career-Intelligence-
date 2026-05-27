@@ -1,0 +1,236 @@
+/* ── Login page ───────────────────────────────────────── */
+.login-page {
+  min-height: calc(100vh - 4rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  animation: fadeUp 0.5s ease-out both;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 1000px;
+  display: grid;
+  gap: 48px;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .login-container {
+    grid-template-columns: 1fr;
+  }
+  .login-info-panel {
+    display: none;
+  }
+}
+
+/* ── Info panel (left) ────────────────────────────────── */
+.login-info-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.login-info-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #0f766e;
+}
+
+.dark .login-info-eyebrow {
+  color: #14b8a6;
+}
+
+.login-info-title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.dark .login-info-title {
+  color: #f1f5f9;
+}
+
+.login-info-desc {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #475569;
+}
+
+.dark .login-info-desc {
+  color: #94a3b8;
+}
+
+.login-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.login-info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  color: #475569;
+}
+
+.dark .login-info-list li {
+  color: #94a3b8;
+}
+
+.login-check-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(15, 118, 110, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #0f766e;
+  margin-top: 1px;
+}
+
+.dark .login-check-icon {
+  background: rgba(20, 184, 166, 0.15);
+  color: #14b8a6;
+}
+
+/* ── Form card (right) ────────────────────────────────── */
+.login-card-wrap {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.login-card {
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 40px rgba(15, 23, 42, 0.1);
+  padding: 36px 32px;
+}
+
+.dark .login-card {
+  background: #0f172a;
+  border-color: #1e293b;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35);
+}
+
+.login-card-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 24px;
+  letter-spacing: -0.01em;
+}
+
+.dark .login-card-title {
+  color: #f1f5f9;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Alert messages ───────────────────────────────────── */
+.login-info-msg {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 12px 16px;
+  line-height: 1.5;
+}
+
+.dark .login-info-msg {
+  color: #93c5fd;
+  background: rgba(30, 58, 138, 0.2);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.login-error-msg {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 12px 16px;
+  line-height: 1.5;
+}
+
+.dark .login-error-msg {
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.2);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+/* ── Footer links ─────────────────────────────────────── */
+.login-footer {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.login-toggle-btn {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f766e;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.login-toggle-btn:hover {
+  color: #0d9488;
+}
+
+.dark .login-toggle-btn {
+  color: #14b8a6;
+}
+
+.login-signup-text {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.dark .login-signup-text {
+  color: #94a3b8;
+}
+
+.login-signup-link {
+  font-weight: 700;
+  color: #0f766e;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.login-signup-link:hover {
+  color: #0d9488;
+  text-decoration: underline;
+}
+
+.dark .login-signup-link {
+  color: #14b8a6;
+}

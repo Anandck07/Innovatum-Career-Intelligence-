@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | VTUNotes</title>
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0./all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- PDF Generation Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0b0f;
+      color: #ffffff;
+    }
+
+    .sidebar {
+      background: rgba(13, 13, 18, 0.9);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .card-glass {
+      background: rgba(13, 13, 20, 0.95);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-glass:hover {
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    .info-badge {
+      background: rgba(99, 102, 241, 0.1);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #16161c 25%, #1e1e28 50%, #16161c 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0;
+      }
+
+      100% {
+        background-position: -200% 0;
+      }
+    }
+
+    .tab-content {
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .nav-btn,
+    .nav-btn-settings {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      color: #94a3b8;
+      background: transparent;
+    }
+
+    .nav-btn:hover,
+    .nav-btn-settings:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: rgba(99, 102, 241, 0.1);
+      color: #818cf8;
+      font-weight: 600;
+    }
+
+    .settings-input,
+    .settings-select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: white;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .settings-select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      padding-right: 48px;
+      cursor: pointer;
+      background: linear-gradient(180deg, rgba(20, 22, 34, 0.98), rgba(9, 10, 16, 0.96));
+      border-color: rgba(148, 163, 184, 0.2);
+      color-scheme: dark;
+    }
+
+    .settings-select::-ms-expand {
+      display: none;
+    }
+
+    .settings-select option {
+      background: #0f1017;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .settings-select option[disabled] {
+      color: #818aa0;
+    }
+
+    .settings-input:focus,
+    .settings-select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.1);
+    }
+
+    .settings-select:hover {
+      border-color: rgba(129, 140, 248, 0.62);
+    }
+
+    .settings-select:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+      filter: saturate(0.65);
+    }
+
+    .select-shell {
+      position: relative;
+    }
+
+    .select-shell::before {
+      content: '';
+      position: absolute;
+      right: 34px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1px;
+      height: 18px;
+      background: rgba(148, 163, 184, 0.38);
+      pointer-events: none;
+    }
+
+    .select-shell::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid #c7d2fe;
+      border-bottom: 2px solid #c7d2fe;
+      transform: translateY(-65%) rotate(45deg);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      pointer-events: none;
+    }
+
+    .select-shell:focus-within::after {
+      transform: translateY(-40%) rotate(225deg);
+      border-color: #a5b4fc;
+    }
+
+    .select-shell:focus-within::before {
+      background: rgba(165, 180, 252, 0.55);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .sem-tab {
+      padding: 8px 24px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #94a3b8;
+      transition: all 0.3s ease;
+    }
+
+    .sem-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sem-tab.active {
+      background: #6366f1;
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+  </style>
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <link rel="stylesheet" href="./css/marks-card.css">
+</head>
+
+<body class="min-h-screen flex">
+
+  <!-- Sidebar -->
+  <aside class="sidebar w-72 hidden lg:flex flex-col p-6 h-screen sticky top-0">
+    <div class="mb-10 px-4">
+      <a href="/" class="text-2xl font-black italic tracking-tighter">
+        VTU<span class="text-indigo-500">NOTES</span>
+      </a>
+    </div>
+
+    <nav class="flex-1 space-y-2">
+      <button data-tab="daily" class="nav-btn active group">
+        <i class="fas fa-bolt w-5 text-indigo-400 group-hover:text-white transition-colors"></i> 
+        <span class="flex-1 text-left">Daily Challenge</span>
+        <span id="daily-badge" class="w-2 h-2 bg-indigo-500 rounded-full animate-pulse hidden"></span>
+      </button>
+      <button data-tab="coding" class="nav-btn">
+        <i class="fas fa-code w-5"></i> Coding Practice
+      </button>
+      <button data-tab="quizzes" class="nav-btn group">
+        <i class="fas fa-tasks w-5 group-hover:text-indigo-400"></i> Placement Quizzes
+      </button>
+    </nav>
+
+    <div class="mt-auto pt-6 border-t border-white/5 px-4 space-y-2">
+      <button
+        class="relative w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-all mb-4"
+        id="notification-btn">
+        <i class="fas fa-bell"></i>
+        <span class="text-sm font-medium">Notifications</span>
+        <span id="notif-count" class="absolute right-3 top-3 w-2 h-2 bg-red-500 rounded-full hidden"></span>
+      </button>
+      <button data-tab="settings" class="nav-btn-settings">
+        <i class="fas fa-cog"></i> Settings
+      </button>
+      <button id="logout-btn"
+        class="flex items-center gap-3 py-2 text-red-400/70 hover:text-red-400 transition-all text-sm">
+        <i class="fas fa-sign-out-alt"></i> Logout Session
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-6 md:p-10 max-w-7xl mx-auto w-full overflow-y-auto">
+
+    <!-- DASHBOARD VIEW REMOVED FOR PURE PLACEMENT FOCUS -->
+
+    <!-- DAILY CHALLENGE VIEW -->
+    <div id="daily-view" class="tab-content">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+        <div>
+          <h1 class="text-4xl font-black mb-2 text-white italic tracking-tight">Daily <span class="text-indigo-500">Challenge</span></h1>
+          <p class="text-slate-400 font-medium">Complete today's 6 curated challenges to earn major XP bonuses.</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="card-glass px-6 py-3 rounded-2xl flex flex-col items-center border-indigo-500/20">
+            <span class="text-[9px] font-black uppercase text-slate-500 tracking-widest mb-1">Time Remaining</span>
+            <span id="daily-timer" class="font-mono font-bold text-indigo-400 text-lg">00:00:00</span>
+          </div>
+          <div class="card-glass px-6 py-3 rounded-2xl flex flex-col items-center border-emerald-500/20">
+            <span class="text-[9px] font-black uppercase text-slate-500 tracking-widest mb-1">Progress</span>
+            <span id="daily-progress-text" class="font-bold text-white text-lg">0/6</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <!-- Problems Section -->
+        <div class="space-y-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+              <i class="fas fa-code-branch"></i>
+            </div>
+            <h3 class="text-sm font-black text-white uppercase tracking-[0.2em]">Coding Challenges</h3>
+          </div>
+          <div id="daily-problems-grid" class="space-y-4">
+            <!-- Skeleton items -->
+            <div class="skeleton h-32 rounded-3xl"></div>
+            <div class="skeleton h-32 rounded-3xl"></div>
+            <div class="skeleton h-32 rounded-3xl"></div>
+          </div>
+        </div>
+
+        <!-- Quizzes Section -->
+        <div class="space-y-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3 class="text-sm font-black text-white uppercase tracking-[0.2em]">Placement MCQs</h3>
+          </div>
+          <div id="daily-quizzes-grid" class="space-y-4">
+            <!-- Skeleton items -->
+            <div class="skeleton h-32 rounded-3xl"></div>
+            <div class="skeleton h-32 rounded-3xl"></div>
+            <div class="skeleton h-32 rounded-3xl"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVED ITEMS VIEW -->
+    <div id="saved-view" class="tab-content hidden">
+      <div class="mb-8">
+        <h1 class="text-3xl font-extrabold mb-2">Saved Resources</h1>
+        <p class="text-slate-400">Manage your bookmarked study materials and question papers.</p>
+      </div>
+      <div id="saved-items-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div class="skeleton h-48 rounded-[32px]"></div>
+        <div class="skeleton h-48 rounded-[32px]"></div>
+        <div class="skeleton h-48 rounded-[32px]"></div>
+      </div>
+    </div>
+
+    <!-- GPA VAULT VIEW (Result Archive) -->
+    <div id="gpa-view" class="tab-content hidden">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+        <div>
+          <h1 class="text-4xl font-black mb-2 tracking-tight">Result History</h1>
+          <p class="text-slate-400 font-medium">Verified 2022-Scheme academic history and marks cards.</p>
+        </div>
+        <div class="flex gap-4">
+          <button onclick="window.redirectToSync()"
+            class="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-2xl font-bold transition-all flex items-center gap-3 shadow-xl shadow-indigo-600/20">
+            <i class="fas fa-sync"></i> Re-Sync Academic Records
+          </button>
+          <button id="multi-download-btn"
+            class="bg-white/10 hover:bg-white/20 text-white px-8 py-3 rounded-2xl font-bold transition-all flex items-center gap-3">
+            <i class="fas fa-file-archive"></i> Export All Results
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-4 gap-8">
+        <div class="xl:col-span-3 space-y-8">
+          <!-- Semester Navigation Tabs -->
+          <div class="flex flex-wrap gap-2 p-1.5 bg-white/5 rounded-3xl w-fit border border-white/5"
+            id="sem-explorer-tabs">
+            <button class="sem-tab" data-sem="1">Sem 1</button>
+            <button class="sem-tab" data-sem="2">Sem 2</button>
+            <button class="sem-tab" data-sem="3">Sem 3</button>
+            <button class="sem-tab" data-sem="4">Sem 4</button>
+            <button class="sem-tab" data-sem="5">Sem 5</button>
+            <button class="sem-tab" data-sem="6">Sem 6</button>
+            <button class="sem-tab" data-sem="7">Sem 7</button>
+            <button class="sem-tab" data-sem="8">Sem 8</button>
+          </div>
+
+          <div id="pdf-export-area"
+            class="card-glass p-8 md:p-12 rounded-[48px] overflow-hidden relative border-t-8 border-indigo-600 shadow-2xl">
+            <!-- 2022-Scheme Official Marks Card Container -->
+            <div id="active-marks-card-ui" class="text-slate-900">
+              <div class="text-center py-20">
+                <div
+                  class="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center text-slate-300 mx-auto mb-6">
+                  <i class="fas fa-graduation-cap text-3xl"></i>
+                </div>
+                <p class="text-slate-400 font-bold uppercase tracking-widest text-xs">Select a semester
+                  to load your 2022-Scheme Provisional Result</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Semester Analytics Panel (New V13.0) -->
+          <div id="semester-analytics-panel" class="space-y-6">
+            <!-- Analytics will be injected here by semester-analytics.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div id="settings-view" class="tab-content hidden">
+      <div class="mb-8">
+        <h1 class="text-3xl font-extrabold mb-2">Profile Settings</h1>
+        <p class="text-slate-400">Manage your account information and preferences.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2">
+          <div class="card-glass p-8 rounded-[32px]">
+            <form id="settings-profile-form" class="space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Display
+                    Name</label>
+                  <input type="text" id="settings-name" class="settings-input">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">VTU
+                    USN</label>
+                  <input type="text" id="settings-usn" class="settings-input">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Branch</label>
+                  <div class="select-shell">
+                    <select id="settings-branch" class="settings-select">
+                      <option value="" disabled selected>Select Branch</option>
+                      <option value="CSE">CSE</option>
+                      <option value="ISE">ISE</option>
+                      <option value="ECE">ECE</option>
+                      <option value="AIML">AIML</option>
+                      <option value="DS">Data Science</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Semester</label>
+                  <div class="select-shell">
+                    <select id="settings-semester" class="settings-select">
+                      <option value="" disabled selected>Select Semester</option>
+                      <option value="1">1st Sem</option>
+                      <option value="2">2nd Sem</option>
+                      <option value="3">3rd Sem</option>
+                      <option value="4">4th Sem</option>
+                      <option value="5">5th Sem</option>
+                      <option value="6">6th Sem</option>
+                      <option value="7">7th Sem</option>
+                      <option value="8">8th Sem</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-6 border-t border-white/5 flex justify-end">
+                <button type="submit"
+                  class="bg-indigo-600 hover:bg-indigo-500 px-8 py-3 rounded-2xl font-bold transition-all">Update
+                  Profile</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="card-glass p-8 rounded-[32px] text-center">
+          <div class="relative w-24 h-24 mx-auto mb-6 group">
+            <img id="settings-view-avatar" src="" alt=""
+              class="w-full h-full rounded-3xl object-cover border-4 border-white/5">
+            <label
+              class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-3xl cursor-pointer transition-opacity">
+              <i class="fas fa-camera text-white"></i>
+              <input type="file" class="hidden" id="avatar-upload" accept="image/*">
+            </label>
+          </div>
+          <h4 class="font-bold text-lg mb-1" id="settings-view-name">Student</h4>
+          <p class="text-xs text-slate-500 mb-6" id="settings-view-email">email@college.edu</p>
+          <button id="change-pass-btn"
+            class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-bold transition-all">Change
+            Password</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CODING PRACTICE VIEW -->
+    <div id="coding-view" class="tab-content hidden">
+      <div id="coding-list-view">
+        <div class="flex justify-between items-center mb-8">
+          <div>
+            <h1 class="text-3xl font-extrabold mb-2">Coding Practice</h1>
+            <p class="text-slate-400">Master Data Structures & Algorithms for VTU Exams and Placements.</p>
+          </div>
+          <div class="flex gap-4">
+            <select id="diff-filter"
+              class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm text-slate-300 outline-none">
+              <option value="all">All Difficulty</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        <div id="problems-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <!-- Problems injected by coding-core.js -->
+          <div class="skeleton h-48 rounded-[32px]"></div>
+        </div>
+
+        <!-- LEADERBOARD & CONTESTS (New Advanced Section) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-12">
+          <div class="lg:col-span-8">
+            <div class="card-glass p-8 rounded-[36px]">
+              <div class="flex items-center justify-between mb-8">
+                <h3 class="text-xl font-bold text-white"><i class="fas fa-trophy mr-3 text-amber-400"></i> Global
+                  Standings</h3>
+                <div class="flex gap-2">
+                  <button
+                    class="text-[10px] font-bold px-3 py-1.5 rounded-full bg-white/5 border border-white/5 text-slate-400">Weekly</button>
+                  <button
+                    class="text-[10px] font-bold px-3 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-500/20 text-indigo-400">All-Time</button>
+                </div>
+              </div>
+              <div class="space-y-4" id="leaderboard-list">
+                <!-- Top 5 Rankings -->
+                <div
+                  class="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/5 transition-all hover:bg-white/[0.08]">
+                  <div class="flex items-center gap-4">
+                    <span class="text-lg font-black text-amber-500 w-6">1</span>
+                    <img src="https://ui-avatars.com/api/?name=Avinash&background=random" class="w-10 h-10 rounded-xl"
+                      alt="">
+                    <div>
+                      <p class="font-bold text-white text-sm">Avinash B.</p>
+                      <p class="text-[10px] text-slate-500 uppercase font-bold tracking-widest">DS | 4th Sem</p>
+                    </div>
+                  </div>
+                  <span class="font-mono font-bold text-indigo-400">2,450 XP</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-4 space-y-6">
+            <div class="card-glass p-8 rounded-[36px] bg-indigo-600/5 border-indigo-500/20">
+              <h4 class="text-sm font-black text-indigo-400 uppercase tracking-widest mb-4">Active Contest</h4>
+              <div class="flex items-end gap-2 mb-2">
+                <span class="text-4xl font-black text-white" id="contest-timer">00:45:12</span>
+                <span class="text-[10px] font-bold text-slate-500 mb-1">REMAINING</span>
+              </div>
+              <p class="text-xs text-slate-400 mb-6">Weekly DSA Sprint: Solve 3 problems to win 500 XP bonus!</p>
+              <button id="join-contest"
+                class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-xs font-black uppercase tracking-widest transition-all">Join
+                Contest</button>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End coding-list -->
+    </div> <!-- End coding-page -->
+
+    <!-- QUIZZES VIEW -->
+    <div id="quizzes-view" class="tab-content hidden animate-fadeIn">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+        <div>
+          <h2 class="text-3xl font-black text-white mb-2 tracking-tight">Placement Quizzes</h2>
+          <p class="text-slate-400 text-sm">Master OS, DBMS, and CN theory for company rounds.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <select id="quiz-subject-filter"
+            class="bg-white/5 border border-white/10 rounded-2xl px-6 py-3 text-xs font-bold text-white outline-none">
+            <option value="all">All Subjects</option>
+            <option value="OS">Operating Systems</option>
+            <option value="DBMS">Database Management</option>
+            <option value="CN">Networking</option>
+          </select>
+        </div>
+      </div>
+      <div id="quizzes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Quiz cards populated by inline engine below -->
+      </div>
+
+      <script>
+        /* â”€â”€ Standalone Quiz Engine (no module deps) â”€â”€ */
+        (function () {
+          let allQ = [], cQuiz = null, qIdx = 0, qScore = 0, qTimer = null;
+
+          function renderCards(quizzes) {
+            const grid = document.getElementById('quizzes-grid');
+            if (!grid) return;
+            const subjectColors = { OS: 'text-violet-400', DBMS: 'text-emerald-400', CN: 'text-sky-400' };
+            grid.innerHTML = quizzes.map(q => `
+        <div onclick="window.__startQuiz('${q.id}')"
+          class="card-glass p-7 rounded-[32px] group hover:-translate-y-2 transition-all duration-300 cursor-pointer relative overflow-hidden border border-white/5 hover:border-indigo-500/30">
+          <div class="flex justify-between items-start mb-5">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white transition-all">
+              <i class="fas fa-brain"></i>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+              <span class="text-[9px] font-black uppercase tracking-widest ${subjectColors[q.subject] || 'text-indigo-400'}">${q.subject}</span>
+              <div class="flex flex-wrap gap-1 justify-end">
+                ${(q.companies || []).map(c => `<span class="bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded text-[7px] font-black uppercase">${c}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-indigo-300 transition-colors">${q.title}</h3>
+          <p class="text-[10px] text-slate-500 font-bold mb-6">${q.questions.length} QUESTIONS</p>
+          <div class="flex items-center justify-between pt-5 border-t border-white/5">
+            <p class="text-[10px] font-bold text-slate-600">${q.points} XP Available</p>
+            <span class="text-indigo-400 text-[10px] font-black uppercase tracking-widest group-hover:text-white transition-colors">Start Quiz â†’</span>
+          </div>
+        </div>`).join('');
+          }
+
+          window.__startQuiz = function (id) {
+            console.log('Attempting to start quiz:', id);
+            cQuiz = allQ.find(q => q.id === id);
+            if (!cQuiz) {
+              console.error('Data Mismatch: Quiz ID', id, 'not found in', allQ);
+              alert('Quiz not found: ' + id);
+              return;
+            }
+            
+            const modal = document.getElementById('quiz-modal');
+            if (!modal) {
+              console.error('DOM Error: #quiz-modal missing');
+              alert('Interface error: Cannot find quiz window.');
+              return;
+            }
+
+            qIdx = 0; qScore = 0;
+            
+            // Setup Listeners and Display
+            setupListeners(); 
+            
+            modal.style.display = 'flex';
+            modal.classList.remove('hidden');
+            
+            document.getElementById('quiz-title-display').innerText = cQuiz.title;
+            showQ();
+            startTimer();
+          };
+
+          function showQ() {
+            if (!cQuiz) return;
+            const q = cQuiz.questions[qIdx];
+            const total = cQuiz.questions.length;
+            
+            // Update Progress
+            const progText = document.getElementById('quiz-progress-text');
+            const progBar = document.getElementById('quiz-progress-bar');
+            if(progText) progText.innerText = `Question ${qIdx + 1} of ${total}`;
+            if(progBar) progBar.style.width = `${((qIdx + 1) / total) * 100}%`;
+            
+            // Update Question
+            const qText = document.getElementById('quiz-question-text');
+            if(qText) qText.innerText = q.text;
+            
+            const list = document.getElementById('quiz-options-list');
+            if(list) {
+                list.innerHTML = q.options.map((opt, i) => `
+                    <button onclick="window.__checkAns(${i})"
+                      class="quiz-opt text-left flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/10 text-white text-sm font-medium hover:bg-white/10 transition-all w-full">
+                      <span>${opt}</span>
+                      <i class="fas fa-circle text-slate-600 text-xs"></i>
+                    </button>`).join('');
+            }
+            
+            const prev = document.getElementById('quiz-prev');
+            const next = document.getElementById('quiz-next');
+            if(prev) prev.disabled = qIdx === 0;
+            if(next) next.innerText = qIdx === total - 1 ? 'Finish Quiz' : 'Next Question';
+          }
+
+          window.__checkAns = function (idx) {
+            const q = cQuiz.questions[qIdx];
+            const opts = document.querySelectorAll('.quiz-opt');
+            opts.forEach(b => b.disabled = true);
+            
+            if (idx === q.correct) {
+              opts[idx].classList.add('bg-emerald-500/20', 'border-emerald-500/50', 'text-emerald-400');
+              qScore++;
+            } else {
+              opts[idx].classList.add('bg-red-500/20', 'border-red-500/50', 'text-red-400');
+              opts[q.correct].classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+            }
+            
+            if (q.explanation) {
+              document.getElementById('quiz-options-list').insertAdjacentHTML('beforeend',
+                `<div class="mt-4 p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-300 leading-relaxed italic">
+                  <i class="fas fa-info-circle mr-2"></i>${q.explanation}
+                </div>`);
+            }
+          };
+
+          function startTimer() {
+            clearInterval(qTimer);
+            let t = cQuiz.timeLimit ? cQuiz.timeLimit * 60 : 600;
+            const el = document.getElementById('quiz-timer');
+            qTimer = setInterval(() => {
+              t--;
+              if(el) el.innerText = `${Math.floor(t / 60).toString().padStart(2, '0')}:${(t % 60).toString().padStart(2, '0')}`;
+              if (t <= 0) { clearInterval(qTimer); finishQuiz(); }
+            }, 1000);
+          }
+
+          function finishQuiz() {
+            clearInterval(qTimer);
+            const earned = Math.round((qScore / cQuiz.questions.length) * cQuiz.points);
+            const list = document.getElementById('quiz-options-list');
+            if(list) {
+                list.innerHTML = `
+                    <div class="text-center py-10">
+                      <div class="w-20 h-20 rounded-full bg-indigo-500/20 flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-award text-4xl text-indigo-400"></i>
+                      </div>
+                      <h3 class="text-2xl font-black text-white mb-2">Quiz Complete!</h3>
+                      <p class="text-slate-400 mb-6">Score: ${qScore} / ${cQuiz.questions.length}</p>
+                      <div class="inline-block px-8 py-3 rounded-3xl bg-indigo-600 font-black text-sm uppercase tracking-widest">+${earned} XP Earned</div>
+                    </div>`;
+            }
+            
+            const prev = document.getElementById('quiz-prev');
+            const next = document.getElementById('quiz-next');
+            if(prev) prev.classList.add('hidden');
+            if(next) {
+                next.innerText = 'Close';
+                next.onclick = () => {
+                  const modal = document.getElementById('quiz-modal');
+                  if(modal) {
+                    modal.style.display = 'none';
+                    modal.classList.add('hidden');
+                  }
+                  if(prev) prev.classList.remove('hidden');
+                  setupListeners();
+                };
+            }
+          }
+
+          function setupListeners() {
+            const closeBtn = document.getElementById('close-quiz');
+            if (closeBtn) closeBtn.onclick = () => {
+              clearInterval(qTimer);
+              const modal = document.getElementById('quiz-modal');
+              if(modal) {
+                modal.style.display = 'none';
+                modal.classList.add('hidden');
+              }
+            };
+            
+            const next = document.getElementById('quiz-next');
+            if (next) next.onclick = () => {
+              if (qIdx < cQuiz.questions.length - 1) { qIdx++; showQ(); }
+              else finishQuiz();
+            };
+            
+            const prev = document.getElementById('quiz-prev');
+            if (prev) prev.onclick = () => { if (qIdx > 0) { qIdx--; showQ(); } };
+            
+            const filter = document.getElementById('quiz-subject-filter');
+            if (filter) filter.onchange = () => {
+              renderCards(filter.value === 'all' ? allQ : allQ.filter(q => q.subject === filter.value));
+            };
+          }
+
+          async function init() {
+            try {
+              const res = await fetch('./data/quizzes.json');
+              allQ = await res.json();
+              renderCards(allQ);
+              setupListeners();
+            } catch (e) {
+              const grid = document.getElementById('quizzes-grid');
+              if (grid) grid.innerHTML = '<p class="text-red-400 col-span-3 text-center p-8">Failed to load quizzes. Please refresh.</p>';
+              console.error('Quiz load error:', e);
+            }
+          }
+
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+          } else {
+            init();
+          }
+        })();
+      </script>
+    </div>
+
+    <div id="coding-ide-view" class="hidden fixed inset-0 z-[150] bg-[#0b0b0f] flex flex-col">
+      <div class="h-16 border-b border-white/5 flex items-center justify-between px-6 bg-[#0d0d12]">
+        <div class="flex items-center gap-4">
+          <button id="exit-ide" class="text-slate-400 hover:text-white transition-colors">
+            <i class="fas fa-arrow-left text-xl"></i>
+          </button>
+          <h2 id="ide-problem-title" class="text-lg font-bold text-white">Problem Name</h2>
+        </div>
+        <div class="flex items-center gap-4">
+          <select id="lang-select"
+            class="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white outline-none">
+            <option value="71">ðŸ Python 3.12</option>
+            <option value="63">âš¡ Node.js 20</option>
+            <option value="54">âš™ï¸ C++ (GCC 13)</option>
+            <option value="62">â˜• Java 22</option>
+          </select>
+          <button id="run-code"
+            class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg text-xs font-bold text-white transition-all">Run
+            Code</button>
+          <button id="submit-code"
+            class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2 rounded-lg text-xs font-bold text-white transition-all shadow-lg shadow-indigo-600/20">Submit</button>
+        </div>
+      </div>
+      <div class="flex-1 flex overflow-hidden">
+        <div class="w-1/3 border-r border-white/5 p-6 overflow-y-auto bg-[#0d0d12]/50" id="problem-desc-panel">
+          <!-- Markdown description here -->
+        </div>
+        <div class="flex-1 flex flex-col">
+          <div id="monaco-container" class="flex-1 relative min-h-0"></div>
+          <div class="h-1/3 border-t border-white/5 bg-[#0d0d12] flex flex-col overflow-hidden" id="ide-bottom-panel">
+            <div class="flex border-b border-white/5 px-4 bg-[#0d0d12]">
+              <button
+                class="px-4 py-2 text-[10px] font-bold text-indigo-400 border-b-2 border-indigo-500 uppercase tracking-widest"
+                onclick="switchIdeBottom('console')">Console</button>
+              <button class="px-4 py-2 text-[10px] font-bold text-slate-500 hover:text-white uppercase tracking-widest"
+                onclick="switchIdeBottom('testcases')">Test Results</button>
+              <button class="px-4 py-2 text-[10px] font-bold text-slate-500 hover:text-white uppercase tracking-widest"
+                onclick="switchIdeBottom('history')">History</button>
+            </div>
+            <div class="flex-1 p-4 font-mono text-sm overflow-y-auto" id="output-panel">
+              <p class="text-slate-500 italic">// Logic execution log...</p>
+            </div>
+            <div class="flex-1 p-4 hidden overflow-y-auto" id="test-results-panel">
+              <div class="space-y-4" id="test-case-results-list">
+                <p class="text-slate-500 italic text-xs">Run your code to see detailed test results.</p>
+              </div>
+            </div>
+            <div class="flex-1 p-4 hidden overflow-y-auto" id="history-panel">
+              <div class="space-y-3" id="submission-history-list">
+                <p class="text-slate-500 italic text-xs">No recent submissions found.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <!-- AI MENTOR DRAWER -->
+        <div class="w-1/4 border-l border-white/5 p-6 bg-[#0b0b0f] flex flex-col hidden" id="ai-mentor-panel">
+          <div class="flex items-center justify-between mb-6">
+            <h4 class="font-bold text-indigo-400 text-sm italic">Gemini AI Mentor</h4>
+            <button id="toggle-ai-mentor" class="text-slate-600 hover:text-white"><i
+                class="fas fa-chevron-right"></i></button>
+          </div>
+          <div class="flex-1 overflow-y-auto text-xs space-y-4" id="ai-chat-history">
+            <div class="p-3 rounded-xl bg-indigo-500/5 border border-indigo-500/10 text-slate-400">
+              "Ask me for a hint, solution explanation, or help with a bug!"
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex gap-2 mb-3">
+              <button
+                class="text-[9px] font-bold px-2 py-1 rounded bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10"
+                onclick="askMentor('hint')">Get Hint</button>
+              <button
+                class="text-[9px] font-bold px-2 py-1 rounded bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10"
+                onclick="askMentor('explain')">Explain Bug</button>
+            </div>
+            <div class="relative">
+              <input type="text" id="ai-input" placeholder="Ask AI..."
+                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-xs text-white focus:border-indigo-500/50 outline-none">
+              <button class="absolute right-2 top-1.5 text-indigo-500"><i class="fas fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- AI Toggle Button -->
+      <button id="show-ai-mentor"
+        class="fixed bottom-10 right-10 w-14 h-14 bg-indigo-600 text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-all z-[200]">
+        <i class="fas fa-robot text-xl"></i>
+      </button>
+    </div>
+  </main>
+
+  <!-- GPA MODAL -->
+  <div id="gpa-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+    <div class="card-glass w-full max-w-lg rounded-[40px] p-8 md:p-12 relative animate-slide-up">
+      <button onclick="toggleModal('gpa-modal')" class="absolute top-8 right-8 text-slate-500 hover:text-white"><i
+          class="fas fa-times text-xl"></i></button>
+      <h2 class="text-2xl font-black mb-2">Record Result</h2>
+      <p class="text-slate-400 mb-10">Add your semester performance details.</p>
+      <form id="gpa-form" class="space-y-6">
+        <div class="grid grid-cols-2 gap-6">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Semester</label>
+            <div class="select-shell">
+              <select id="gpa-sem" class="settings-select" required>
+                <option value="" disabled selected>Select Semester</option>
+                <option value="1">Sem 1</option>
+                <option value="2">Sem 2</option>
+                <option value="3">Sem 3</option>
+                <option value="4">Sem 4</option>
+                <option value="5">Sem 5</option>
+                <option value="6">Sem 6</option>
+                <option value="7">Sem 7</option>
+                <option value="8">Sem 8</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">SGPA</label>
+            <input type="number" id="gpa-val" step="0.01" min="0" max="10" placeholder="0.00" class="settings-input"
+              required>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Total
+            Credits</label>
+          <input type="number" id="gpa-credits" placeholder="e.g. 20" class="settings-input" required>
+        </div>
+        <button type="submit"
+          class="w-full bg-emerald-600 hover:bg-emerald-500 py-4 rounded-2xl font-bold transition-all shadow-xl shadow-emerald-500/20 mt-4">Save
+          Record</button>
+      </form>
+      <!-- VTU RESULT FETCH MODAL - CONSOLIDATED TO /RESULTS HUB -->
+      <div id="fetch-modal" class="hidden"></div>
+
+      <!-- TOAST NOTIFICATION -->
+      <div id="toast"
+        class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-xl border border-white/10 px-6 py-4 rounded-2xl flex items-center gap-3 transform translate-y-32 transition-transform shadow-2xl z-[200]">
+        <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-white" id="toast-icon-wrap">
+          <i class="fas fa-check" id="toast-icon"></i>
+        </div>
+        <span class="text-white font-medium text-sm" id="toast-msg">Success Message!</span>
+      </div>
+
+      <!-- Core Logic Modules -->
+      <script type="module">
+        import { initNotificationBell } from './js/notification-bell.js';
+        document.addEventListener('DOMContentLoaded', () => {
+          initNotificationBell('noti-bell-container');
+        });
+      </script>
+      <script type="module" src="./js/dashboard.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.js"></script>
+      <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+      <script type="module">
+        import { initCodingSystem } from './js/coding-core.js';
+        const startCodingSystem = () => {
+          initCodingSystem();
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', startCodingSystem);
+        } else {
+          startCodingSystem();
+        }
+      </script>
+    </div> <!-- End card-glass -->
+  </div> <!-- End gpa-modal -->
+
+    <script>
+      // Auto-animate stat card progress bars when JS updates the display values
+      (function () {
+        function watchStat(elId, barId, max) {
+          const el = document.getElementById(elId);
+          const bar = document.getElementById(barId);
+          if (!el || !bar) return;
+          const observer = new MutationObserver(() => {
+            const raw = parseFloat(el.innerText.replace(/[^0-9.]/g, ''));
+            if (!isNaN(raw)) {
+              bar.style.width = Math.min(100, (raw / max) * 100).toFixed(1) + '%';
+            }
+          });
+          observer.observe(el, { childList: true, subtree: true, characterData: true });
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          watchStat('placement-score', 'career-readiness-bar', 100);
+          watchStat('sgpa-avg', 'sgpa-avg-bar', 10);
+        });
+      })();
+    </script>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal"
+      class="fixed inset-0 bg-[#0b0b0f]/95 backdrop-blur-xl z-[300] hidden flex-col p-4 md:p-12 animate-fadeIn overflow-y-auto">
+      <div class="max-w-4xl mx-auto w-full min-h-full flex flex-col">
+        <div class="flex items-center justify-between mb-8 md:mb-12">
+          <div class="flex items-center gap-4">
+            <button id="close-quiz"
+              class="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-all">
+              <i class="fas fa-times"></i>
+            </button>
+            <div>
+              <h2 id="quiz-title-display" class="text-lg md:text-xl font-bold text-white">Quiz Title</h2>
+              <p id="quiz-progress-text" class="text-[9px] md:text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">
+                Question 1 of 10</p>
+            </div>
+          </div>
+          <div class="bg-indigo-600/20 border border-indigo-500/20 rounded-2xl px-4 md:px-6 py-2">
+            <span id="quiz-timer" class="font-mono font-bold text-indigo-400 text-base md:text-lg">10:00</span>
+          </div>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-start md:justify-center py-4 md:py-8">
+          <div class="card-glass p-6 md:p-10 rounded-[32px] md:rounded-[48px] border-white/5 shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 h-1 bg-indigo-500 transition-all duration-500" id="quiz-progress-bar"
+              style="width: 10%;"></div>
+            <h3 id="quiz-question-text" class="text-xl md:text-2xl font-bold text-white mb-6 md:mb-10 leading-snug">Question Text?</h3>
+            <div class="grid grid-cols-1 gap-3 md:gap-4" id="quiz-options-list">
+              <!-- Options here -->
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 md:mt-12 pb-8 flex items-center justify-between">
+          <button id="quiz-prev"
+            class="px-6 md:px-8 py-3 md:py-4 rounded-2xl border border-white/10 text-slate-400 font-bold text-[10px] md:text-xs uppercase tracking-widest hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition-all">Previous</button>
+          <button id="quiz-next"
+            class="px-8 md:px-10 py-3 md:py-4 rounded-2xl bg-indigo-600 text-white font-black text-[10px] md:text-xs uppercase tracking-widest hover:bg-indigo-500 shadow-xl shadow-indigo-600/20 transition-all">Next
+            Question</button>
+        </div>
+      </div>
+    </div>
+
+    <script defer src="https://va.vercel-scripts.com/v1/script.js"></script>
+</body>
+
+</html>
